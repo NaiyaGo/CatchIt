@@ -3,7 +3,7 @@
  * 分别处理 HackerNews 和 ProductHunt 的抓取与清洗
  */
 
-import { Request, CheerioCrawlingContext, PlaywrightCrawlingContext } from "crawlee";
+import { CheerioCrawlingContext, PlaywrightCrawlingContext } from "crawlee";
 import { enqueueRawData, RawDataJobPayload } from "../queue/rawDataQueue";
 import { transformHNItem, HNItem, HNComment } from "./transformers/hn";
 import { transformPHPost, PHPost } from "./transformers/ph";
