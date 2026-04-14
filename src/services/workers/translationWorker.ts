@@ -1,15 +1,11 @@
 import { Worker } from "bullmq";
-import IORedis from "ioredis";
+import { redisConnection } from "../queue/redis";
 import { eq } from "drizzle-orm";
 import { db } from "../../db";
 import { rawContent, articles, recipes } from "../../db/schema";
 import { TRANSLATION_QUEUE_NAME, TranslationJobPayload } from "../queue/translationQueue";
 import { translateContent } from "../ai/translation";
 
-const redisConnection = new IORedis(process.env.REDIS_URL || "redis://localhost:6379", {
-  maxRetriesPerRequest: null,
-  enableReadyCheck: false,
-});
 
 export const translationWorker = new Worker<TranslationJobPayload>(
   TRANSLATION_QUEUE_NAME,
@@ -25,7 +21,7 @@ export const translationWorker = new Worker<TranslationJobPayload>(
       }
 
       // Mark as processing
-      await db.update(rawContent).set({ status: "processing", retryCount: job.attemptsMade }).where(eq(rawContent.id, rawContentId));
+      await db.update(rawContent).set({ status: "processing", retryCount: job.attemptsMade + 1, updatedAt: new Date() }).where(eq(rawContent.id, rawContentId));
 
       // 2. Call AI Service
       const aiResult = await translateContent(raw);
@@ -68,7 +64,7 @@ export const translationWorker = new Worker<TranslationJobPayload>(
         }
 
         // Mark raw content as completed
-        await tx.update(rawContent).set({ status: "completed" }).where(eq(rawContent.id, rawContentId));
+        await tx.update(rawContent).set({ status: "completed", updatedAt: new Date() }).where(eq(rawContent.id, rawContentId));
       });
 
       console.log(`[TranslationWorker] Successfully processed and saved Article for RawContent ID: ${rawContentId}`);
@@ -79,7 +75,7 @@ export const translationWorker = new Worker<TranslationJobPayload>(
       // Update retry count and status to failed on rawContent
       try {
         await db.update(rawContent)
-          .set({ status: "failed", retryCount: job.attemptsMade })
+          .set({ status: "failed", retryCount: job.attemptsMade + 1, updatedAt: new Date() })
           .where(eq(rawContent.id, rawContentId));
       } catch (dbError) {
         console.error(`[TranslationWorker] Failed to update rawContent status to failed`, dbError);

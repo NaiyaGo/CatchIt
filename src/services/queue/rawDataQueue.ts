@@ -3,12 +3,8 @@
  * 爬虫抓取完成后将清洗数据投递至此，供下游 Tagger Worker 消费
  */
 import { Queue } from "bullmq";
-import IORedis from "ioredis";
+import { redisConnection } from "./redis";
 
-const redisConnection = new IORedis(process.env.REDIS_URL || "redis://localhost:6379", {
-  maxRetriesPerRequest: null,
-  enableReadyCheck: false,
-});
 
 export interface RawDataJobPayload {
   source: string;

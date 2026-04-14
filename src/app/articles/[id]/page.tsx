@@ -8,9 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MermaidDiagram } from "@/components/MermaidDiagram";
 
-export default async function ArticleDetail({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
-  const articleId = parseInt(resolvedParams.id, 10);
+export default async function ArticleDetail({ params }: { params: { id: string } }) {
+  const articleId = parseInt(params.id, 10);
   if (isNaN(articleId)) return notFound();
 
   const [article] = await db.select().from(articles).where(eq(articles.id, articleId));

@@ -35,7 +35,7 @@ export const TranslationResultSchema = z.object({
 
 export type TranslationResult = z.infer<typeof TranslationResultSchema>;
 
-export async function translateContent(rawContent: RawContent): Promise<TranslationResult> {
+export async function translateContent(raw: RawContent): Promise<TranslationResult> {
   const systemPrompt = `You are an expert technical translator and a productivity guide.
 Your goal is to take raw data about a new technical product or tool and translate it into simple, relatable concepts for non-technical users or junior developers.
 You must also provide a dictionary of technical jargon, a list of potential pitfalls based on community feedback, learning curve metrics, a Mermaid diagram illustrating how it works, and a few actionable recipes/use-cases.
@@ -48,9 +48,9 @@ Guidelines:
 - Recipes: Provide practical, step-by-step guides.`;
 
   const rawDataJson = JSON.stringify({
-    title: rawContent.title,
-    sections: rawContent.sections,
-    socialContext: rawContent.socialContext,
+    title: raw.title,
+    sections: raw.sections,
+    socialContext: raw.socialContext,
   }, null, 2);
 
   const { object } = await generateObject({

@@ -1,14 +1,10 @@
 import { Worker } from "bullmq";
-import IORedis from "ioredis";
+import { redisConnection } from "../queue/redis";
 import { db } from "../../db";
 import { rawContent } from "../../db/schema";
 import { enqueueTranslation } from "../queue/translationQueue";
 import { RAW_DATA_QUEUE_NAME, RawDataJobPayload } from "../queue/rawDataQueue";
 
-const redisConnection = new IORedis(process.env.REDIS_URL || "redis://localhost:6379", {
-  maxRetriesPerRequest: null,
-  enableReadyCheck: false,
-});
 
 export const rawContentWorker = new Worker<RawDataJobPayload>(
   RAW_DATA_QUEUE_NAME,
@@ -19,18 +15,20 @@ export const rawContentWorker = new Worker<RawDataJobPayload>(
     try {
       // 1. Insert into Raw Content DB
       const [inserted] = await db.insert(rawContent).values({
-        source: payload.source,
         externalId: payload.externalId,
         title: payload.title,
         url: payload.url,
+        source: payload.source,
         sections: payload.sections,
         socialContext: payload.socialContext,
         status: "pending",
-        retryCount: job.attemptsMade,
+        retryCount: job.attemptsMade + 1,
       }).onConflictDoUpdate({
         target: rawContent.externalId,
         set: {
           title: payload.title,
+          url: payload.url,
+          source: payload.source,
           sections: payload.sections,
           socialContext: payload.socialContext,
           status: "pending",

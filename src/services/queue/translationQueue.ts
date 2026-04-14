@@ -1,10 +1,6 @@
 import { Queue } from "bullmq";
-import IORedis from "ioredis";
+import { redisConnection } from "./redis";
 
-const redisConnection = new IORedis(process.env.REDIS_URL || "redis://localhost:6379", {
-  maxRetriesPerRequest: null,
-  enableReadyCheck: false,
-});
 
 export interface TranslationJobPayload {
   rawContentId: number;

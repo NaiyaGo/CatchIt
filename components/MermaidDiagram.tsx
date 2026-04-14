@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import mermaid from "mermaid";
 
 export function MermaidDiagram({ chart }: { chart: string }) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const [renderedSVG, setRenderedSVG] = useState<string>("");
 
   useEffect(() => {
@@ -35,7 +34,6 @@ export function MermaidDiagram({ chart }: { chart: string }) {
   return (
     <div
       className="w-full overflow-x-auto p-4 flex justify-center bg-white rounded-md"
-      ref={containerRef}
       dangerouslySetInnerHTML={{ __html: renderedSVG }}
     />
   );
