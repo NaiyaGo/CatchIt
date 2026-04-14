@@ -11,7 +11,7 @@ const redisConnection = new IORedis(process.env.REDIS_URL || "redis://localhost:
 });
 
 export interface RawDataJobPayload {
-  source: "HackerNews" | "ProductHunt";
+  source: string;
   externalId: string;
   title: string;
   url: string;
